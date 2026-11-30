@@ -1,0 +1,8 @@
+[1mdnsdoctor audit: freebsd.org[0m
+[90mMX: 30 mx66.freebsd.org, 10 mx1.freebsd.org[0m
+[90mSPF: v=spf1 redirect=_spf.freebsd.org[0m
+[90mDMARC: v=DMARC1; p=none[0m
+
+  [90m[LOW]   [0m DMARC policy is p=none
+           [90mmonitoring only; spoofed mail is still delivered[0m
+           fix: move to p=quarantine then p=reject once reports look clean

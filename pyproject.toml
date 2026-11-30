@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lumio-dnsdoctor"
+version = "1.0.0"
+description = "DNS lookup, propagation checks and email-hygiene audits with a built-in wire codec. Zero dependencies"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [{name = "Lumio"}]
+keywords = ["dns", "doh", "spf", "dmarc", "propagation", "cli", "devops", "networking"]
+
+[project.urls]
+Homepage = "https://github.com/lumiocraft/lumio-dnsdoctor"
+
+[project.scripts]
+dnsdoctor = "dnsdoctor:main"
+
+[tool.setuptools]
+py-modules = ["dnsdoctor"]
