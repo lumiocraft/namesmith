@@ -6,6 +6,11 @@ One Python file with its own DNS wire codec: query over UDP/53 or DNS-over-HTTPS
 answers across Google, Cloudflare and Quad9 in one shot, and audit a domain's MX, SPF and
 DMARC health before you ship it. No dnspython, no dig, nothing to install.
 
+```sh
+curl -LO https://github.com/lumiocraft/lumio-dnsdoctor/releases/latest/download/lumio-dnsdoctor.pyz && chmod +x lumio-dnsdoctor.pyz
+./lumio-dnsdoctor.pyz propagation example.com A   # needs only Python 3.9+
+```
+
 ![dnsdoctor propagation check](docs/propagation.png)
 
 ![dnsdoctor email audit](docs/audit.png)
@@ -35,6 +40,13 @@ tabs for: cross-resolver propagation and email authentication hygiene.
 ```sh
 curl -LO https://github.com/lumiocraft/lumio-dnsdoctor/releases/latest/download/lumio-dnsdoctor.pyz
 chmod +x lumio-dnsdoctor.pyz
+```
+
+Verify the download against the checksums published with the release:
+
+```sh
+curl -LO https://github.com/lumiocraft/lumio-dnsdoctor/releases/latest/download/SHA256SUMS.txt
+sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
 Or copy `dnsdoctor.py`. It is the whole program.
@@ -71,6 +83,9 @@ python3 scripts/make_demo.py            # regenerate docs/ captures (needs netwo
 
 The screenshots and GIF in `docs/` are renders of real `dnsdoctor` runs captured by
 `scripts/make_demo.py` (propagation on kernel.org, audit on freebsd.org).
+
+Contributions are welcome: open an issue first for anything bigger than a bug fix, keep the
+tool dependency-free, and add a test with each change.
 
 ## License
 
