@@ -16,9 +16,9 @@ curl -LO https://github.com/lumiocraft/lumio-dnsdoctor/releases/latest/download/
 ![dnsdoctor email audit](docs/audit.png)
 
 [![CI](https://github.com/lumiocraft/lumio-dnsdoctor/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lumio-dnsdoctor/actions/workflows/ci.yml)
-[![release](https://img.shields.io/github/v/release/lumiocraft/lumio-dnsdoctor)](https://github.com/lumiocraft/lumio-dnsdoctor/releases)
+[![release](https://img.shields.io/github/v/release/lumiocraft/lumio-dnsdoctor?color=d97706)](https://github.com/lumiocraft/lumio-dnsdoctor/releases)
 [![license: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![python: 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org)
+[![python: 3.9+](https://img.shields.io/badge/python-3.9%2B-d97706.svg)](https://www.python.org)
 
 ## Why dnsdoctor
 
