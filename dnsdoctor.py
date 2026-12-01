@@ -364,6 +364,10 @@ def audit_propagation(name, qtype, timeout, fetch=resolve):
     for label, server in PUBLIC_RESOLVERS:
         try:
             res = fetch(name, qtype, "udp:" + server, timeout)
+            if res["rcode"] not in (0, 3):
+                # an error rcode is a failed measurement, not a differing answer
+                raise DNSError("%s (error rcode - measurement indeterminate)"
+                               % res["rcode_name"])
             vals = sorted(r["value"] for r in find_records(res["records"], qtype))
             ttls = sorted(r["ttl"] for r in find_records(res["records"], qtype))
             per_resolver.append({"resolver": label, "server": server,
@@ -375,8 +379,8 @@ def audit_propagation(name, qtype, timeout, fetch=resolve):
             errors.append("%s: %s" % (label, exc))
             per_resolver.append({"resolver": label, "server": server,
                                  "answers": None, "error": str(exc)})
-    # any failed measurement means agreement cannot be confirmed, and
-    # resolvers must agree on rcode as well as answer set
+    # any failed measurement means agreement cannot be confirmed; resolvers
+    # must agree on rcode (NOERROR vs NXDOMAIN is real disagreement) and answers
     consistent = not errors and len(seen) <= 1
     return {"consistent": consistent, "resolvers": per_resolver, "errors": errors}
 

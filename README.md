@@ -84,9 +84,12 @@ propagation resolver).
   nested lookups. Records are judged only when the resolver answers NOERROR or NXDOMAIN;
   SERVFAIL, REFUSED and other error rcodes abort the audit as indeterminate (exit 2)
   instead of being misreported as absent records.
-- **Propagation requires every resolver to answer.** If any of the three resolvers fails,
-  the verdict is "incomplete" (exit 2), never "consistent". Agreement means the same rcode
-  and the same answer set at all three resolvers.
+- **Propagation requires every resolver to answer.** If any of the three resolvers fails
+  or answers with an error rcode (SERVFAIL, REFUSED, ...), the verdict is "incomplete"
+  (exit 2), never "consistent" or "inconsistent": an error rcode is a failed measurement,
+  not a differing answer. Agreement means the same rcode and the same answer set at all
+  three resolvers, so NXDOMAIN at one resolver and NODATA at another is a real
+  disagreement (exit 1).
 - **Truncated UDP answers (TC flag) fail as indeterminate.** EDNS0 raises the size limit
   but some answers still truncate; dnspython/dig retry over TCP, dnsdoctor reports exit 2
   and suggests `doh:` instead of presenting a partial answer.
@@ -100,7 +103,7 @@ propagation resolver).
 ## Development
 
 ```sh
-python3 -m unittest discover -s tests   # 29 tests; live-DNS test self-skips offline
+python3 -m unittest discover -s tests   # 31 tests; live-DNS test self-skips offline
 python3 scripts/make_demo.py            # regenerate docs/ captures (needs network)
 ```
 

@@ -305,6 +305,35 @@ class TestPropagationFailures(unittest.TestCase):
         self.assertFalse(report["consistent"])  # NXDOMAIN vs NODATA is not agreement
 
 
+class TestPropagationErrorRcodes(unittest.TestCase):
+    def test_servfail_vs_noerror_is_indeterminate_not_disagreement(self):
+        calls = {"n": 0}
+        def fetch(name, qtype, resolver, timeout):
+            calls["n"] += 1
+            rc = 2 if calls["n"] == 1 else 0  # SERVFAIL, then NOERROR
+            recs = [] if rc else [{"section": "answer", "name": name, "type": "A",
+                                   "ttl": 300, "value": "1.2.3.4"}]
+            return {"rcode": rc, "rcode_name": dnsdoctor.RCODES[rc],
+                    "questions": [], "id": 0, "records": recs,
+                    "ms": 5.0, "server": resolver}
+        report = dnsdoctor.audit_propagation("example.com", "A", 1, fetch)
+        self.assertFalse(report["consistent"])
+        self.assertEqual(len(report["errors"]), 1)  # failed measurement, not a vote
+        self.assertIn("SERVFAIL", report["errors"][0])
+
+    def test_nxdomain_vs_noerror_remains_real_disagreement(self):
+        calls = {"n": 0}
+        def fetch(name, qtype, resolver, timeout):
+            calls["n"] += 1
+            rc = 3 if calls["n"] == 1 else 0  # NXDOMAIN vs NOERROR-NODATA
+            return {"rcode": rc, "rcode_name": dnsdoctor.RCODES[rc],
+                    "questions": [], "id": 0, "records": [],
+                    "ms": 5.0, "server": resolver}
+        report = dnsdoctor.audit_propagation("example.com", "A", 1, fetch)
+        self.assertFalse(report["consistent"])
+        self.assertEqual(report["errors"], [])  # legitimate measured disagreement
+
+
 class TestCliExitCodes(unittest.TestCase):
     def test_lookup_via_system_resolver_non_address_type_exits_2(self):
         import io
