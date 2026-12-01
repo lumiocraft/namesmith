@@ -1,4 +1,4 @@
-# lumio-namesmith
+# namesmith
 
 **DNS lookup, propagation checks and basic email-record checks. Zero dependencies.**
 
@@ -7,16 +7,16 @@ answers across Google, Cloudflare and Quad9 in one shot, and sanity-check a doma
 SPF and DMARC records before you ship it. No dnspython, no dig, nothing to install.
 
 ```sh
-curl -LO https://github.com/lumiocraft/lumio-namesmith/releases/latest/download/lumio-namesmith.pyz && chmod +x lumio-namesmith.pyz
-./lumio-namesmith.pyz propagation example.com A   # needs only Python 3.9+
+curl -LO https://github.com/lumiocraft/namesmith/releases/latest/download/namesmith.pyz && chmod +x namesmith.pyz
+./namesmith.pyz propagation example.com A   # needs only Python 3.9+
 ```
 
 ![namesmith propagation check](docs/propagation.png)
 
 ![namesmith email audit](docs/audit.png)
 
-[![CI](https://github.com/lumiocraft/lumio-namesmith/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lumio-namesmith/actions/workflows/ci.yml)
-[![release](https://img.shields.io/github/v/release/lumiocraft/lumio-namesmith?color=d97706)](https://github.com/lumiocraft/lumio-namesmith/releases)
+[![CI](https://github.com/lumiocraft/namesmith/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/namesmith/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/lumiocraft/namesmith?color=d97706)](https://github.com/lumiocraft/namesmith/releases)
 [![license: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![python: 3.9+](https://img.shields.io/badge/python-3.9%2B-d97706.svg)](https://www.python.org)
 
@@ -26,7 +26,7 @@ Inspired by [doggo](https://github.com/mr-karan/doggo) (2.6k+ stars), the modern
 namesmith keeps doggo's clean output and adds the checks you otherwise open three browser
 tabs for: cross-resolver propagation and basic email-record presence.
 
-| | dig | doggo | lumio-namesmith |
+| | dig | doggo | namesmith |
 |---|---|---|---|
 | DoH + UDP | UDP only | yes | yes |
 | Cross-resolver propagation view | no | no | one command |
@@ -38,14 +38,14 @@ tabs for: cross-resolver propagation and basic email-record presence.
 ## Install
 
 ```sh
-curl -LO https://github.com/lumiocraft/lumio-namesmith/releases/latest/download/lumio-namesmith.pyz
-chmod +x lumio-namesmith.pyz
+curl -LO https://github.com/lumiocraft/namesmith/releases/latest/download/namesmith.pyz
+chmod +x namesmith.pyz
 ```
 
 Verify the download against the checksums published with the release:
 
 ```sh
-curl -LO https://github.com/lumiocraft/lumio-namesmith/releases/latest/download/SHA256SUMS.txt
+curl -LO https://github.com/lumiocraft/namesmith/releases/latest/download/SHA256SUMS.txt
 sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 

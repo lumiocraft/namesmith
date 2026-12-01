@@ -26,5 +26,5 @@ jobs:
         run: |
           mkdir -p build/app
           cp namesmith.py build/app/__main__.py
-          python -m zipapp build/app -p "/usr/bin/env python3" -o lumio-namesmith.pyz
-          python lumio-namesmith.pyz --version
+          python -m zipapp build/app -p "/usr/bin/env python3" -o namesmith.pyz
+          python namesmith.pyz --version

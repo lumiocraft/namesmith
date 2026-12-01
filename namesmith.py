@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""lumio-namesmith: DNS lookup, propagation and email-hygiene audits.
+"""namesmith: DNS lookup, propagation and email-hygiene audits.
 
 A pure-Python DNS client (wire codec included, no dnspython) that queries
 over UDP/53 or DNS-over-HTTPS, compares answers across public resolvers, and
@@ -234,7 +234,7 @@ def query_doh(name, qtype, provider_url, timeout=6.0):
     params = urllib.parse.urlencode({"name": name, "type": qtype})
     req = urllib.request.Request(provider_url + "?" + params,
                                  headers={"Accept": "application/dns-json",
-                                          "User-Agent": "lumio-namesmith/" + VERSION})
+                                          "User-Agent": "namesmith/" + VERSION})
     start = time.monotonic()
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
