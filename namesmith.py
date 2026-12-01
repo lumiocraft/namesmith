@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""lumio-dnsdoctor: DNS lookup, propagation and email-hygiene audits.
+"""lumio-namesmith: DNS lookup, propagation and email-hygiene audits.
 
 A pure-Python DNS client (wire codec included, no dnspython) that queries
 over UDP/53 or DNS-over-HTTPS, compares answers across public resolvers, and
@@ -188,7 +188,7 @@ def _validate_wire(result, txid, server, name, qtype):
     """Reject spoofable or ambiguous responses before they can be reported.
 
     A truncated (TC) answer is incomplete by definition; dnspython/dig follow
-    up with TCP, dnsdoctor fails the lookup as indeterminate instead.
+    up with TCP, namesmith fails the lookup as indeterminate instead.
     """
     if result["id"] != txid:
         raise DNSError("txid mismatch from %s" % server)
@@ -234,7 +234,7 @@ def query_doh(name, qtype, provider_url, timeout=6.0):
     params = urllib.parse.urlencode({"name": name, "type": qtype})
     req = urllib.request.Request(provider_url + "?" + params,
                                  headers={"Accept": "application/dns-json",
-                                          "User-Agent": "lumio-dnsdoctor/" + VERSION})
+                                          "User-Agent": "lumio-namesmith/" + VERSION})
     start = time.monotonic()
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -416,10 +416,10 @@ def fmt_records(res, pal, limit=12):
 
 def main(argv=None):
     p = argparse.ArgumentParser(
-        prog="dnsdoctor",
+        prog="namesmith",
         description="DNS lookup, propagation checks and email-hygiene audits. "
                     "Pure Python, no dependencies.")
-    p.add_argument("--version", action="version", version="dnsdoctor " + VERSION)
+    p.add_argument("--version", action="version", version="namesmith " + VERSION)
     p.add_argument("--timeout", type=float, default=4.0)
     p.add_argument("--json", action="store_true")
     p.add_argument("--no-color", dest="color", action="store_false")
@@ -444,7 +444,7 @@ def main(argv=None):
 
     args = p.parse_args(argv)
     tty = sys.stdout.isatty() if hasattr(sys.stdout, "isatty") else False
-    pal = Palette(args.color and (tty or os.environ.get("DNSDOCTOR_FORCE_COLOR") == "1"))
+    pal = Palette(args.color and (tty or os.environ.get("NAMESMITH_FORCE_COLOR") == "1"))
 
     try:
         if args.command == "lookup":
@@ -460,7 +460,7 @@ def main(argv=None):
                 return 0
             if res["rcode"] == 3:
                 return 1  # NXDOMAIN: the name does not exist
-            print("dnsdoctor: lookup indeterminate: %s from %s"
+            print("namesmith: lookup indeterminate: %s from %s"
                   % (res["rcode_name"], res["server"]), file=sys.stderr)
             return 2
 
@@ -502,7 +502,7 @@ def main(argv=None):
                                                 "detail": d, "fix": f}
                                                for s, t, d, f in findings]}, indent=2))
             else:
-                print(pal.bold("dnsdoctor audit: %s" % args.domain))
+                print(pal.bold("namesmith audit: %s" % args.domain))
                 print(pal.dim("MX: %s" % (", ".join(facts["mx"]) or "none")))
                 print(pal.dim("SPF: %s" % (facts["spf"][0][:80] if facts["spf"] else "none")))
                 print(pal.dim("DMARC: %s" % (facts["dmarc"][0][:80] if facts["dmarc"] else "none")))
@@ -525,7 +525,7 @@ def main(argv=None):
                 return 1
             return 0
     except DNSError as exc:
-        print("dnsdoctor: %s" % exc, file=sys.stderr)
+        print("namesmith: %s" % exc, file=sys.stderr)
         return 2
     return 2
 

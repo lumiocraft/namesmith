@@ -1,4 +1,4 @@
-# lumio-dnsdoctor
+# lumio-namesmith
 
 **DNS lookup, propagation checks and basic email-record checks. Zero dependencies.**
 
@@ -7,26 +7,26 @@ answers across Google, Cloudflare and Quad9 in one shot, and sanity-check a doma
 SPF and DMARC records before you ship it. No dnspython, no dig, nothing to install.
 
 ```sh
-curl -LO https://github.com/lumiocraft/lumio-dnsdoctor/releases/latest/download/lumio-dnsdoctor.pyz && chmod +x lumio-dnsdoctor.pyz
-./lumio-dnsdoctor.pyz propagation example.com A   # needs only Python 3.9+
+curl -LO https://github.com/lumiocraft/lumio-namesmith/releases/latest/download/lumio-namesmith.pyz && chmod +x lumio-namesmith.pyz
+./lumio-namesmith.pyz propagation example.com A   # needs only Python 3.9+
 ```
 
-![dnsdoctor propagation check](docs/propagation.png)
+![namesmith propagation check](docs/propagation.png)
 
-![dnsdoctor email audit](docs/audit.png)
+![namesmith email audit](docs/audit.png)
 
-[![CI](https://github.com/lumiocraft/lumio-dnsdoctor/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lumio-dnsdoctor/actions/workflows/ci.yml)
-[![release](https://img.shields.io/github/v/release/lumiocraft/lumio-dnsdoctor?color=d97706)](https://github.com/lumiocraft/lumio-dnsdoctor/releases)
+[![CI](https://github.com/lumiocraft/lumio-namesmith/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lumio-namesmith/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/lumiocraft/lumio-namesmith?color=d97706)](https://github.com/lumiocraft/lumio-namesmith/releases)
 [![license: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![python: 3.9+](https://img.shields.io/badge/python-3.9%2B-d97706.svg)](https://www.python.org)
 
-## Why dnsdoctor
+## Why namesmith
 
 Inspired by [doggo](https://github.com/mr-karan/doggo) (2.6k+ stars), the modern dig.
-dnsdoctor keeps doggo's clean output and adds the checks you otherwise open three browser
+namesmith keeps doggo's clean output and adds the checks you otherwise open three browser
 tabs for: cross-resolver propagation and basic email-record presence.
 
-| | dig | doggo | lumio-dnsdoctor |
+| | dig | doggo | lumio-namesmith |
 |---|---|---|---|
 | DoH + UDP | UDP only | yes | yes |
 | Cross-resolver propagation view | no | no | one command |
@@ -38,29 +38,29 @@ tabs for: cross-resolver propagation and basic email-record presence.
 ## Install
 
 ```sh
-curl -LO https://github.com/lumiocraft/lumio-dnsdoctor/releases/latest/download/lumio-dnsdoctor.pyz
-chmod +x lumio-dnsdoctor.pyz
+curl -LO https://github.com/lumiocraft/lumio-namesmith/releases/latest/download/lumio-namesmith.pyz
+chmod +x lumio-namesmith.pyz
 ```
 
 Verify the download against the checksums published with the release:
 
 ```sh
-curl -LO https://github.com/lumiocraft/lumio-dnsdoctor/releases/latest/download/SHA256SUMS.txt
+curl -LO https://github.com/lumiocraft/lumio-namesmith/releases/latest/download/SHA256SUMS.txt
 sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
-Or copy `dnsdoctor.py`. It is the whole program.
+Or copy `namesmith.py`. It is the whole program.
 
 ## Usage
 
 ```sh
-dnsdoctor lookup example.com A                 # fast lookup via 8.8.8.8
-dnsdoctor lookup example.com MX --resolver doh:https://dns.google/resolve
-dnsdoctor lookup example.com A --resolver system
-dnsdoctor propagation example.com A            # google vs cloudflare vs quad9
-dnsdoctor audit yourdomain.com                 # basic MX/SPF/DMARC checks
-dnsdoctor audit yourdomain.com --strict        # exit 1 on any finding (CI)
-dnsdoctor propagation example.com A --json
+namesmith lookup example.com A                 # fast lookup via 8.8.8.8
+namesmith lookup example.com MX --resolver doh:https://dns.google/resolve
+namesmith lookup example.com A --resolver system
+namesmith propagation example.com A            # google vs cloudflare vs quad9
+namesmith audit yourdomain.com                 # basic MX/SPF/DMARC checks
+namesmith audit yourdomain.com --strict        # exit 1 on any finding (CI)
+namesmith propagation example.com A --json
 ```
 
 The audit checks for missing MX, missing or duplicate SPF (and include-count blowups),
@@ -69,7 +69,7 @@ fix. Propagation reports per-resolver answers, TTLs and latency, and exits `1` w
 resolvers disagree, which makes it a handy `watch` loop after a DNS change:
 
 ```sh
-watch -n 30 'dnsdoctor propagation example.com A; exit 0'
+watch -n 30 'namesmith propagation example.com A; exit 0'
 ```
 
 Exit codes: `0` clean/consistent, `1` findings or disagreement, `2` usage, network or
@@ -91,7 +91,7 @@ propagation resolver).
   three resolvers, so NXDOMAIN at one resolver and NODATA at another is a real
   disagreement (exit 1).
 - **Truncated UDP answers (TC flag) fail as indeterminate.** EDNS0 raises the size limit
-  but some answers still truncate; dnspython/dig retry over TCP, dnsdoctor reports exit 2
+  but some answers still truncate; dnspython/dig retry over TCP, namesmith reports exit 2
   and suggests `doh:` instead of presenting a partial answer.
 - **Wire validation:** replies from a different source address, packets without the QR
   response bit, question mismatches, and malformed record data (bad rdlen, TXT overruns)
@@ -107,7 +107,7 @@ python3 -m unittest discover -s tests   # 31 tests; live-DNS test self-skips off
 python3 scripts/make_demo.py            # regenerate docs/ captures (needs network)
 ```
 
-The screenshots and GIF in `docs/` are renders of real `dnsdoctor` runs captured by
+The screenshots and GIF in `docs/` are renders of real `namesmith` runs captured by
 `scripts/make_demo.py` (propagation on kernel.org, audit on freebsd.org).
 
 Contributions are welcome: open an issue first for anything bigger than a bug fix, keep the

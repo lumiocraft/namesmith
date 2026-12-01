@@ -1,12 +1,12 @@
-"""Capture real dnsdoctor runs: lookup + propagation + audit."""
+"""Capture real namesmith runs: lookup + propagation + audit."""
 import os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def main():
-    env = dict(os.environ, DNSDOCTOR_FORCE_COLOR="1")
+    env = dict(os.environ, NAMESMITH_FORCE_COLOR="1")
     def run(*argv):
-        out = subprocess.run([sys.executable, os.path.join(ROOT, "dnsdoctor.py")] + list(argv),
+        out = subprocess.run([sys.executable, os.path.join(ROOT, "namesmith.py")] + list(argv),
                              env=env, capture_output=True, text=True)
         return out.stdout + (out.stderr or "")
     lookup = run("lookup", "github.com", "A")

@@ -3,7 +3,7 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "lumio-dnsdoctor"
+name = "lumio-namesmith"
 version = "1.0.1"
 description = "DNS lookup, propagation checks and email-hygiene audits with a built-in wire codec. Zero dependencies"
 readme = "README.md"
@@ -13,10 +13,10 @@ authors = [{name = "Lumio"}]
 keywords = ["dns", "doh", "spf", "dmarc", "propagation", "cli", "devops", "networking"]
 
 [project.urls]
-Homepage = "https://github.com/lumiocraft/lumio-dnsdoctor"
+Homepage = "https://github.com/lumiocraft/lumio-namesmith"
 
 [project.scripts]
-dnsdoctor = "dnsdoctor:main"
+namesmith = "namesmith:main"
 
 [tool.setuptools]
-py-modules = ["dnsdoctor"]
+py-modules = ["namesmith"]
