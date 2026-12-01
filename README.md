@@ -1,10 +1,10 @@
 # lumio-dnsdoctor
 
-**DNS lookup, propagation checks and email-hygiene audits. Zero dependencies.**
+**DNS lookup, propagation checks and basic email-record checks. Zero dependencies.**
 
 One Python file with its own DNS wire codec: query over UDP/53 or DNS-over-HTTPS, compare
-answers across Google, Cloudflare and Quad9 in one shot, and audit a domain's MX, SPF and
-DMARC health before you ship it. No dnspython, no dig, nothing to install.
+answers across Google, Cloudflare and Quad9 in one shot, and sanity-check a domain's MX,
+SPF and DMARC records before you ship it. No dnspython, no dig, nothing to install.
 
 ```sh
 curl -LO https://github.com/lumiocraft/lumio-dnsdoctor/releases/latest/download/lumio-dnsdoctor.pyz && chmod +x lumio-dnsdoctor.pyz
@@ -24,13 +24,13 @@ curl -LO https://github.com/lumiocraft/lumio-dnsdoctor/releases/latest/download/
 
 Inspired by [doggo](https://github.com/mr-karan/doggo) (2.6k+ stars), the modern dig.
 dnsdoctor keeps doggo's clean output and adds the checks you otherwise open three browser
-tabs for: cross-resolver propagation and email authentication hygiene.
+tabs for: cross-resolver propagation and basic email-record presence.
 
 | | dig | doggo | lumio-dnsdoctor |
 |---|---|---|---|
 | DoH + UDP | UDP only | yes | yes |
 | Cross-resolver propagation view | no | no | one command |
-| MX/SPF/DMARC audit with fixes | no | no | one command |
+| Basic MX/SPF/DMARC checks with fixes | no | no | one command |
 | JSON output | no | yes | yes |
 | Exit codes for CI | no | no | yes |
 | Install | system package | binary | one Python file |
@@ -58,26 +58,49 @@ dnsdoctor lookup example.com A                 # fast lookup via 8.8.8.8
 dnsdoctor lookup example.com MX --resolver doh:https://dns.google/resolve
 dnsdoctor lookup example.com A --resolver system
 dnsdoctor propagation example.com A            # google vs cloudflare vs quad9
-dnsdoctor audit yourdomain.com                 # MX, SPF, DMARC with fix hints
+dnsdoctor audit yourdomain.com                 # basic MX/SPF/DMARC checks
 dnsdoctor audit yourdomain.com --strict        # exit 1 on any finding (CI)
 dnsdoctor propagation example.com A --json
 ```
 
 The audit checks for missing MX, missing or duplicate SPF (and include-count blowups),
-missing DMARC, and `p=none` policies - each with a concrete fix. Propagation reports
-per-resolver answers, TTLs and latency, and exits `1` while resolvers disagree, which makes
-it a handy `watch` loop after a DNS change:
+missing DMARC, `p=none` policies, and an SPF record ending in `+all` - each with a concrete
+fix. Propagation reports per-resolver answers, TTLs and latency, and exits `1` while
+resolvers disagree, which makes it a handy `watch` loop after a DNS change:
 
 ```sh
 watch -n 30 'dnsdoctor propagation example.com A; exit 0'
 ```
 
-Exit codes: `0` clean/consistent, `1` findings or disagreement, `2` usage/network errors.
+Exit codes: `0` clean/consistent, `1` findings or disagreement, `2` usage, network or
+indeterminate results (timeouts, SERVFAIL/REFUSED rcodes, truncated UDP answers, a failed
+propagation resolver).
+
+## Scope and limits
+
+- **The audit is basic presence-and-policy checks on MX, SPF and DMARC, not a
+  deliverability or security all-clear.** DKIM, MTA-STS and TLS-RPT are not checked, and
+  SPF lookup analysis counts `include:` directives without following `redirect=` chains or
+  nested lookups. Records are judged only when the resolver answers NOERROR or NXDOMAIN;
+  SERVFAIL, REFUSED and other error rcodes abort the audit as indeterminate (exit 2)
+  instead of being misreported as absent records.
+- **Propagation requires every resolver to answer.** If any of the three resolvers fails,
+  the verdict is "incomplete" (exit 2), never "consistent". Agreement means the same rcode
+  and the same answer set at all three resolvers.
+- **Truncated UDP answers (TC flag) fail as indeterminate.** EDNS0 raises the size limit
+  but some answers still truncate; dnspython/dig retry over TCP, dnsdoctor reports exit 2
+  and suggests `doh:` instead of presenting a partial answer.
+- **Wire validation:** replies from a different source address, packets without the QR
+  response bit, question mismatches, and malformed record data (bad rdlen, TXT overruns)
+  are all rejected as errors rather than parsed optimistically.
+- **The system resolver (`--resolver system`) answers A/AAAA queries only** via
+  `getaddrinfo`; other record types need `udp:IP` or `doh:URL`, and system failures are
+  indeterminate (exit 2).
 
 ## Development
 
 ```sh
-python3 -m unittest discover -s tests   # 15 tests; live-DNS test self-skips offline
+python3 -m unittest discover -s tests   # 29 tests; live-DNS test self-skips offline
 python3 scripts/make_demo.py            # regenerate docs/ captures (needs network)
 ```
 

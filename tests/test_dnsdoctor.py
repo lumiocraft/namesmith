@@ -170,6 +170,153 @@ class TestCliOffline(unittest.TestCase):
         self.assertIn("NXDOMAIN", lines[0])
 
 
+
+class TestResponseValidation(unittest.TestCase):
+    """Malformed, truncated or spoofable packets must never become answers."""
+
+    def test_qr_unset_rejected(self):
+        # a raw query packet is not a response
+        _txid, query = dnsdoctor.encode_query("example.com", "A",
+                                              txid=0x1234, edns=False)
+        with self.assertRaises(dnsdoctor.DNSError):
+            dnsdoctor.parse_response(query)
+
+    def test_tc_flag_marked_and_rejected(self):
+        packet = build_response(answers=[("A", 300, "1.2.3.4")])
+        flags = struct.unpack(">H", packet[2:4])[0] | 0x0200
+        packet = packet[:2] + struct.pack(">H", flags) + packet[4:]
+        res = dnsdoctor.parse_response(packet)
+        self.assertTrue(res["truncated"])
+        with self.assertRaises(dnsdoctor.DNSError) as ctx:
+            dnsdoctor._validate_wire(res, 0x1234, "8.8.8.8", "example.com", "A")
+        self.assertIn("truncated", str(ctx.exception))
+
+    def test_malformed_a_rdlen_rejected(self):
+        _txid, query = dnsdoctor.encode_query("example.com", "A",
+                                              txid=0x1234, edns=False)
+        header = struct.pack(">HHHHHH", 0x1234, 0x8180, 1, 1, 0, 0)
+        rdata = b"\x01\x02\x03\x04\x05"  # A record with rdlen 5
+        body = b"\xc0\x0c" + struct.pack(">HHIH", 1, 1, 300, len(rdata)) + rdata
+        with self.assertRaises(dnsdoctor.DNSError):
+            dnsdoctor.parse_response(header + query[12:] + body)
+
+    def test_rdata_overrun_rejected(self):
+        _txid, query = dnsdoctor.encode_query("example.com", "A",
+                                              txid=0x1234, edns=False)
+        header = struct.pack(">HHHHHH", 0x1234, 0x8180, 1, 1, 0, 0)
+        # rdlen claims 10 bytes, packet carries 2
+        body = b"\xc0\x0c" + struct.pack(">HHIH", 1, 1, 300, 10) + b"\x01\x02"
+        with self.assertRaises(dnsdoctor.DNSError):
+            dnsdoctor.parse_response(header + query[12:] + body)
+
+    def test_txt_string_overrun_rejected(self):
+        _txid, query = dnsdoctor.encode_query("example.com", "TXT",
+                                              txid=0x1234, edns=False)
+        header = struct.pack(">HHHHHH", 0x1234, 0x8180, 1, 1, 0, 0)
+        rdata = bytes([20]) + b"short"  # length octet overruns rdata
+        body = b"\xc0\x0c" + struct.pack(">HHIH", 16, 1, 300, len(rdata)) + rdata
+        with self.assertRaises(dnsdoctor.DNSError):
+            dnsdoctor.parse_response(header + query[12:] + body)
+
+    def test_validate_wire_mismatches(self):
+        good = {"id": 0x1234, "rcode": 0, "rcode_name": "NOERROR",
+                "truncated": False,
+                "questions": [{"name": "example.com", "type": "A"}],
+                "records": []}
+        bad_id = dict(good, id=0x9999)
+        with self.assertRaises(dnsdoctor.DNSError):
+            dnsdoctor._validate_wire(bad_id, 0x1234, "8.8.8.8", "example.com", "A")
+        bad_q = dict(good, questions=[{"name": "other.com", "type": "A"}])
+        with self.assertRaises(dnsdoctor.DNSError):
+            dnsdoctor._validate_wire(bad_q, 0x1234, "8.8.8.8", "example.com", "A")
+        bad_t = dict(good, questions=[{"name": "example.com", "type": "MX"}])
+        with self.assertRaises(dnsdoctor.DNSError):
+            dnsdoctor._validate_wire(bad_t, 0x1234, "8.8.8.8", "example.com", "A")
+        no_q = dict(good, questions=[])
+        with self.assertRaises(dnsdoctor.DNSError):
+            dnsdoctor._validate_wire(no_q, 0x1234, "8.8.8.8", "example.com", "A")
+        dnsdoctor._validate_wire(good, 0x1234, "8.8.8.8", "example.com", "A")
+
+    def test_system_resolver_rejects_non_address_types(self):
+        for t in ("MX", "TXT", "NS", "CNAME"):
+            with self.assertRaises(dnsdoctor.DNSError) as ctx:
+                dnsdoctor.resolve("example.com", t, None, 0.5)
+            self.assertIn("A/AAAA", str(ctx.exception))
+
+
+class TestEmailAuditIndeterminate(unittest.TestCase):
+    def test_servfail_is_indeterminate_not_absence(self):
+        def fetch(name, qtype, resolver, timeout):
+            return {"rcode": 2, "rcode_name": "SERVFAIL", "records": [],
+                    "ms": 1.0, "server": "fake", "questions": [], "id": 0}
+        with self.assertRaises(dnsdoctor.DNSError):
+            dnsdoctor.audit_email("example.com", None, 1, fetch)
+
+    def test_spf_plus_all_is_high(self):
+        fetch = fake_resolver_factory(mx=["10 mail.example.com"],
+                                      spf=["v=spf1 +all"],
+                                      dmarc=["v=DMARC1; p=reject"])
+        findings, _ = dnsdoctor.audit_email("example.com", None, 1, fetch)
+        self.assertIn(("high", "SPF ends with +all"),
+                      [(s, t) for s, t, _, _ in findings])
+
+    def test_dmarc_p_none_case_insensitive_and_sp_none_not_matched(self):
+        fetch = fake_resolver_factory(mx=["10 m"], spf=["v=spf1 -all"],
+                                      dmarc=["v=DMARC1; P=NONE"])
+        findings, _ = dnsdoctor.audit_email("example.com", None, 1, fetch)
+        self.assertTrue(any("p=none" in t for _, t, _, _ in findings))
+        fetch2 = fake_resolver_factory(mx=["10 m"], spf=["v=spf1 -all"],
+                                       dmarc=["v=DMARC1; p=reject; sp=none"])
+        findings2, _ = dnsdoctor.audit_email("example.com", None, 1, fetch2)
+        self.assertFalse(any("p=none" in t for _, t, _, _ in findings2))
+
+
+class TestPropagationFailures(unittest.TestCase):
+    def test_all_resolvers_fail_is_not_consistent(self):
+        def fetch(name, qtype, resolver, timeout):
+            raise dnsdoctor.DNSError("timeout")
+        report = dnsdoctor.audit_propagation("example.com", "A", 1, fetch)
+        self.assertFalse(report["consistent"])
+        self.assertEqual(len(report["errors"]), 3)
+
+    def test_partial_failure_prevents_all_agree(self):
+        calls = {"n": 0}
+        def fetch(name, qtype, resolver, timeout):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise dnsdoctor.DNSError("timeout")
+            return {"rcode": 0, "rcode_name": "NOERROR", "questions": [], "id": 0,
+                    "records": [{"section": "answer", "name": name, "type": "A",
+                                 "ttl": 300, "value": "1.2.3.4"}],
+                    "ms": 5.0, "server": resolver}
+        report = dnsdoctor.audit_propagation("example.com", "A", 1, fetch)
+        self.assertFalse(report["consistent"])  # answers agree, one resolver failed
+        self.assertEqual(len(report["errors"]), 1)
+
+    def test_rcode_difference_breaks_agreement(self):
+        calls = {"n": 0}
+        def fetch(name, qtype, resolver, timeout):
+            calls["n"] += 1
+            rc = 3 if calls["n"] == 1 else 0
+            return {"rcode": rc, "rcode_name": dnsdoctor.RCODES[rc],
+                    "questions": [], "id": 0, "records": [],
+                    "ms": 5.0, "server": resolver}
+        report = dnsdoctor.audit_propagation("example.com", "A", 1, fetch)
+        self.assertFalse(report["consistent"])  # NXDOMAIN vs NODATA is not agreement
+
+
+class TestCliExitCodes(unittest.TestCase):
+    def test_lookup_via_system_resolver_non_address_type_exits_2(self):
+        import io
+        from contextlib import redirect_stderr
+        err = io.StringIO()
+        with redirect_stderr(err):
+            rc = dnsdoctor.main(["--no-color", "lookup", "example.com", "MX",
+                                 "--resolver", "system"])
+        self.assertEqual(rc, 2)
+        self.assertIn("A/AAAA", err.getvalue())
+
+
 def network_available():
     import socket
     try:
