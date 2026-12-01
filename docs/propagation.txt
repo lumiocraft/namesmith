@@ -1,5 +1,5 @@
 [1mpropagation: kernel.org A[0m
-  google       [90m8ms[0m       172.105.4.254 [90mttl 195[0m
-  cloudflare   [90m5ms[0m       172.105.4.254 [90mttl 300[0m
-  quad9        [90m20ms[0m      172.105.4.254 [90mttl 300[0m
+  google       [90m12ms[0m      172.105.4.254 [90mttl 256[0m
+  cloudflare   [90m14ms[0m      172.105.4.254 [90mttl 300[0m
+  quad9        [90m81ms[0m      172.105.4.254 [90mttl 300[0m
 [32mconsistent[0m[90m - all resolvers agree[0m

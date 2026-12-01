@@ -1,5 +1,5 @@
 [1mnamesmith audit: freebsd.org[0m
-[90mMX: 30 mx66.freebsd.org, 10 mx1.freebsd.org[0m
+[90mMX: 10 mx1.freebsd.org, 30 mx66.freebsd.org[0m
 [90mSPF: v=spf1 redirect=_spf.freebsd.org[0m
 [90mDMARC: v=DMARC1; p=none[0m
 

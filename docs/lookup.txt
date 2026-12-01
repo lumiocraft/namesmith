@@ -1,2 +1,2 @@
-[1mgithub.com A[0m[90m  via 8.8.8.8 in 7ms[0m
-  A      ttl=58 [1;33m140.82.114.4[0m
+[1mgithub.com A[0m[90m  via 8.8.8.8 in 11ms[0m
+  A      ttl=32 [1;33m20.29.134.23[0m
