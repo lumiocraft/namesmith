@@ -1,4 +1,5 @@
 import os
+import re
 import struct
 import sys
 import unittest
@@ -361,6 +362,20 @@ class TestLiveUdp(unittest.TestCase):
         res = dnsdoctor.query_udp("dns.google", "A", "8.8.8.8", timeout=4)
         self.assertEqual(res["rcode"], 0)
         self.assertTrue(dnsdoctor.find_records(res["records"], "A"))
+
+
+class AccentColorTest(unittest.TestCase):
+    """The highlight color is amber; blue, purple and cyan ANSI codes are never used."""
+
+    def test_accent_is_amber(self):
+        self.assertEqual(dnsdoctor.Palette(True).accent("x"), "\x1b[1;33mx\x1b[0m")
+        self.assertEqual(dnsdoctor.Palette(False).accent("x"), "x")
+        self.assertFalse(hasattr(dnsdoctor.Palette, "cyan"))
+
+    def test_no_blue_family_codes_in_source(self):
+        with open(dnsdoctor.__file__, encoding="utf-8") as fh:
+            src = fh.read()
+        self.assertIsNone(re.search(r'_(?:w|wrap)\("(?:34|35|36|94|95|96)"', src))
 
 
 if __name__ == "__main__":

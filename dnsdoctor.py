@@ -19,7 +19,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 TYPES = {"A": 1, "NS": 2, "CNAME": 5, "SOA": 6, "PTR": 12, "MX": 15,
          "TXT": 16, "AAAA": 28, "DS": 43, "DNSKEY": 48}
@@ -397,7 +397,7 @@ class Palette:
     def red(self, t): return self._w("31", t)
     def yellow(self, t): return self._w("33", t)
     def green(self, t): return self._w("32", t)
-    def cyan(self, t): return self._w("36", t)
+    def accent(self, t): return self._w("1;33", t)
     def dim(self, t): return self._w("90", t)
     def bold(self, t): return self._w("1", t)
 
@@ -408,7 +408,7 @@ def fmt_records(res, pal, limit=12):
     if not answers:
         lines.append(pal.dim("  (no %s answers - %s)" % ("matching", res["rcode_name"])))
     for r in answers[:limit]:
-        lines.append("  %-6s %-6s %s" % (r["type"], "ttl=%d" % r["ttl"], pal.cyan(r["value"])))
+        lines.append("  %-6s %-6s %s" % (r["type"], "ttl=%d" % r["ttl"], pal.accent(r["value"])))
     return lines
 
 
