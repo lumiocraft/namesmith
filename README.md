@@ -11,7 +11,15 @@ curl -LO https://raw.githubusercontent.com/lumiocraft/namesmith/main/namesmith.p
 ./namesmith.py propagation example.com A   # needs only Python 3.9+
 ```
 
+**1. The question: what does this domain say?**
+
+![namesmith lookup of A, MX and TXT records](docs/1-lookup.png)
+
+**2. Check that every resolver agrees**
+
 ![namesmith propagation check](docs/propagation.png)
+
+**3. Check the email records and get fixes**
 
 ![namesmith email audit](docs/audit.png)
 
