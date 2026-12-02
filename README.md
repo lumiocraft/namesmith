@@ -7,8 +7,8 @@ answers across Google, Cloudflare and Quad9 in one shot, and sanity-check a doma
 SPF and DMARC records before you ship it. No dnspython, no dig, nothing to install.
 
 ```sh
-curl -LO https://github.com/lumiocraft/namesmith/releases/latest/download/namesmith.pyz && chmod +x namesmith.pyz
-./namesmith.pyz propagation example.com A   # needs only Python 3.9+
+curl -LO https://raw.githubusercontent.com/lumiocraft/namesmith/main/namesmith.py && chmod +x namesmith.py
+./namesmith.py propagation example.com A   # needs only Python 3.9+
 ```
 
 ![namesmith propagation check](docs/propagation.png)
@@ -38,8 +38,8 @@ tabs for: cross-resolver propagation and basic email-record presence.
 ## Install
 
 ```sh
-curl -LO https://github.com/lumiocraft/namesmith/releases/latest/download/namesmith.pyz
-chmod +x namesmith.pyz
+curl -LO https://raw.githubusercontent.com/lumiocraft/namesmith/main/namesmith.py
+chmod +x namesmith.py
 ```
 
 Verify the download against the checksums published with the release:
